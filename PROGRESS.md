@@ -42,7 +42,6 @@ Phase 0, step 9: Next.js web scaffold (branch chore/web-scaffold). Next: ESLint,
 - After 2027-01-01 remove the minimumReleaseAgeExclude entries from pnpm-workspace.yaml (the 14-day window will have passed).
 - ESLint pinned to 9 in apps/web: eslint-config-next 16.5.3 plugins (import, jsx-a11y, react) do not support ESLint 10 yet. Revisit when they do.
 - Accepted for now: eslint@9 is flagged deprecated (needed for eslint-config-next compatibility) and pnpm audit shows one low minimatch advisory via typescript-eslint (dev tooling only). Recheck when eslint-config-next supports ESLint 10.
-- next dev may re-create apps/web/AGENTS.md: delete it if it appears.
 - Observability compose profile (Prometheus, Loki, Tempo, Grafana, OTel collector) deferred until telemetry is wired
 - Free-tier limits to verify at setup: Redis Cloud, Supabase, Brevo, Groq, Gemini, SSLCommerz
 
