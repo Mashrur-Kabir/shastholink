@@ -4,12 +4,14 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0, step 3: first commit and GitHub remote. Branch: main. Next: pnpm workspace setup.
+Phase 0, step 5: workspace scaffold (branch chore/workspace-setup). Next: husky, lint-staged and commitlint config, then Docker Compose.
 
 ## Completed
 
 - Prerequisites checked and tooling updated (Node, pnpm, Docker, Git)
 - Local git repo initialised (main), .gitignore added
+- GitHub remote, staging branch, branch ruleset (PR required, no force push or deletion)
+- Workspace scaffold: folders, pnpm-workspace.yaml, root dev tools
 
 ## Decisions and changes from the spec
 
@@ -19,6 +21,7 @@ Phase 0, step 3: first commit and GitHub remote. Branch: main. Next: pnpm worksp
 - NestJS 12 add-ons (nestjs-zod, throttler, bullmq, nestjs-pino, sentry, swagger) need peer checks before install.
 - Next.js 16: install at or above the 15 Dec 2026 security patch.
 - Render free has no background workers, so APP_ROLE=all is used on hosting.
+- TypeScript pinned to 6.0.3: npm latest is 7.x, but typescript-eslint 8.77.0 supports only below 6.1. Revisit when it supports 7.
 
 ## Open issues
 
