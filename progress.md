@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0, step 5: workspace scaffold (branch chore/workspace-setup). Next: husky, lint-staged and commitlint config, then Docker Compose.
+Phase 0, step 6: git hooks (branch chore/git-hooks). Next: docker-compose.yml (Postgres, Redis, Mailpit, ClamAV), then the NestJS and Next.js apps.
 
 ## Completed
 
@@ -12,6 +12,7 @@ Phase 0, step 5: workspace scaffold (branch chore/workspace-setup). Next: husky,
 - Local git repo initialised (main), .gitignore added
 - GitHub remote, staging branch, branch ruleset (PR required, no force push or deletion)
 - Workspace scaffold: folders, pnpm-workspace.yaml, root dev tools
+- Git hooks: husky pre-commit (lint-staged with prettier), commit-msg (commitlint conventional)
 
 ## Decisions and changes from the spec
 
