@@ -19,7 +19,7 @@ minimumReleaseAgeExclude:
   - '@next/eslint-plugin-next@16.5.3'
 allowBuilds:
   '@prisma/engines': true
-  '@scarf/scarf': set this to true or false
+  '@scarf/scarf': false
   prisma: true
 overrides:
   effect: 3.22.6
