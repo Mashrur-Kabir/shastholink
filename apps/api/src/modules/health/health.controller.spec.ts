@@ -1,9 +1,13 @@
-import { ServiceUnavailableException } from '@nestjs/common';
+import type { Response } from 'express';
 import { HealthController } from './health.controller.js';
 import type { HealthService, ReadinessReport } from './health.service.js';
 
-function controllerWith(report: ReadinessReport) {
-  return new HealthController({ ready: async () => report } as unknown as HealthService);
+function setup(report: ReadinessReport) {
+  const controller = new HealthController({
+    ready: async () => report,
+  } as unknown as HealthService);
+  const status = vi.fn();
+  return { controller, status, response: { status } as unknown as Response };
 }
 
 describe('HealthController', () => {
@@ -12,18 +16,20 @@ describe('HealthController', () => {
     expect(controller.live()).toEqual({ status: 'ok' });
   });
 
-  it('returns the report when ready', async () => {
+  it('returns the report with the default status when ready', async () => {
     const report: ReadinessReport = { status: 'ok', checks: { database: 'up', redis: 'up' } };
-    await expect(controllerWith(report).ready()).resolves.toEqual(report);
+    const { controller, status, response } = setup(report);
+    await expect(controller.ready(response)).resolves.toEqual(report);
+    expect(status).not.toHaveBeenCalled();
   });
 
-  it('throws 503 when a dependency is down', async () => {
+  it('sets status 503 and still returns the report when a dependency is down', async () => {
     const report: ReadinessReport = {
       status: 'unavailable',
       checks: { database: 'down', redis: 'up' },
     };
-    await expect(controllerWith(report).ready()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
+    const { controller, status, response } = setup(report);
+    await expect(controller.ready(response)).resolves.toEqual(report);
+    expect(status).toHaveBeenCalledWith(503);
   });
 });
