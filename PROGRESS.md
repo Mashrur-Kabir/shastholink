@@ -1,31 +1,32 @@
 # Progress
 
-Last updated: 2026-12-24
+Last updated: 2026-12-27
 
 ## Current position
 
-Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch feat/api-errors-logging-openapi). Next: web shell (theme tokens, fonts, dark mode, API client, /api rewrite).
+Phase 0, web shell (spec item 4): theme tokens, fonts, dark mode, layout, API client, /api rewrite. Steps 11 and 12 (Prisma and Redis, errors, logging and OpenAPI) are merged in PRs #9 and #10. Next: branch from an updated staging, add the web shell packages and build it in small steps. After that: spec item 5 (CI, Dockerfile, free accounts, first staging deploy) and the lint import-boundary decision.
 
 ## Completed
 
 - Prerequisites checked and tooling updated (Node, pnpm, Docker, Git)
 - Local git repo initialized (main), .gitignore added
-- GitHub remote, staging branch, branch ruleset (PR required, no force push or deletion)
+- GitHub remote, staging branch, branch ruleset protect-main-staging (covers main and staging, PR required)
 - Workspace scaffold: folders, pnpm-workspace.yaml, root dev tools
 - Git hooks: husky pre-commit (lint-staged with prettier), commit-msg (commitlint conventional)
 - Docker Compose: postgres (pgvector, PG18), redis, mailpit, clamav (profile scan)
 - NestJS 12 API scaffold (apps/api) with turbo.json; lint, typecheck, test and build pass
 - Next.js 16.5.3 web scaffold (apps/web); lint, typecheck and build pass
 - API: zod-validated env config, /health/live (outside /api/v1), shared configureApp(); .env.example added
-- API: Prisma 7 service (pg adapter), Redis service, /health/ready with 503 on failure
-- API: RFC 9457 problem details filter, X-Request-Id, pino logging with redaction, Zod validation pipe, OpenAPI at /api/docs (non-production)
+- API: Prisma 7 service (pg adapter), Redis service, /health/ready with 503 on failure (PR #9)
+- API: RFC 9457 problem details filter, X-Request-Id, pino logging with redaction, Zod validation pipe, OpenAPI at /api/docs (non-production) (PR #10)
+- Fixed pnpm allowBuilds placeholder so pnpm install --frozen-lockfile passes
 
 ## Decisions and changes from the spec
 
 - Stay on Node 24.x (Maintenance LTS); pin in .nvmrc, Docker and CI. Revisit Node 26 after checking argon2 and sharp prebuilds.
-- pnpm 12: minimumReleaseAge to be set to 20160 minutes (14 days); strictDepBuilds is on by default; settings live in pnpm-workspace.yaml, not .npmrc.
+- pnpm 12: minimumReleaseAge is set to 20160 minutes (14 days); strictDepBuilds is on by default; settings live in pnpm-workspace.yaml, not .npmrc.
 - Prisma: always pin prisma@7 and @prisma/client@7; use "pnpm exec prisma", never an unpinned dlx.
-- NestJS 12 add-ons (nestjs-zod, throttler, bullmq, nestjs-pino, sentry, swagger) need peer checks before install.
+- NestJS 12 add-ons (throttler, bullmq, sentry) need peer checks before install.
 - Next.js 16: install at or above the 15 Dec 2026 security patch.
 - Render free has no background workers, so APP_ROLE=all is used on hosting.
 - TypeScript pinned to 6.0.3: npm latest is 7.x, but typescript-eslint 8.77.0 supports only below 6.1. Revisit when it supports 7.
@@ -45,6 +46,7 @@ Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch
 - Logging: nestjs-pino. Request logs contain only id, method, path (no query string) and status. /health/live is not logged. X-Request-Id from callers is reused only if it matches a safe pattern.
 - OpenAPI docs live at /api/docs and /api/docs-json and are disabled when NODE_ENV=production.
 - @nestjs/swagger resolved to 12.1.3 because 12.2.0 is younger than the 14-day rule.
+- '@scarf/scarf': false in allowBuilds (pnpm-workspace.yaml): it is an install analytics script and is not needed.
 
 ## Open issues
 
@@ -58,5 +60,7 @@ Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch
 - Observability compose profile (Prometheus, Loki, Tempo, Grafana, OTel collector) deferred until telemetry is wired
 - Free-tier limits to verify at setup: Redis Cloud, Supabase, Brevo, Groq, Gemini, SSLCommerz
 - Phase 1 security setup still to do: helmet, CORS allow-list, cookie parsing, CSRF checks, trust proxy, rate limiting (@nestjs/throttler Nest 12 support not yet verified).
-
-##
+- No CI yet (spec item 5), so gh pr checks has nothing to report. CI must run pnpm test and also pnpm --filter '@shastholink/api' test:e2e.
+- .env.example uses change-me secrets but the API requires 32+ characters: say in the README that a fresh clone must generate real ones.
+- apps/web/.gitignore ignores .env*: document API_INTERNAL_URL in the root .env.example. Add API_INTERNAL_URL to the turbo.json build task before deploying.
+- apps/web/next-env.d.ts fails prettier --check: add it to .prettierignore.
