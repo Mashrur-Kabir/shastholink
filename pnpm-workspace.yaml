@@ -17,3 +17,9 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-arm64-msvc@16.5.3'
   - '@next/swc-win32-x64-msvc@16.5.3'
   - '@next/eslint-plugin-next@16.5.3'
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+overrides:
+  effect: 3.22.6
+  mysql2: 3.26.6
