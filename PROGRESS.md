@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0, step 11: Prisma 7 and Redis modules, /health/ready (branch feat/api-prisma-redis). Next: error format (RFC 9457), request id, pino logging, validation and OpenAPI.
+Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch feat/api-errors-logging-openapi). Next: web shell (theme tokens, fonts, dark mode, API client, /api rewrite).
 
 ## Completed
 
@@ -18,6 +18,7 @@ Phase 0, step 11: Prisma 7 and Redis modules, /health/ready (branch feat/api-pri
 - Next.js 16.5.3 web scaffold (apps/web); lint, typecheck and build pass
 - API: zod-validated env config, /health/live (outside /api/v1), shared configureApp(); .env.example added
 - API: Prisma 7 service (pg adapter), Redis service, /health/ready with 503 on failure
+- API: RFC 9457 problem details filter, X-Request-Id, pino logging with redaction, Zod validation pipe, OpenAPI at /api/docs (non-production)
 
 ## Decisions and changes from the spec
 
@@ -39,6 +40,11 @@ Phase 0, step 11: Prisma 7 and Redis modules, /health/ready (branch feat/api-pri
 - Prisma 7.10.1 for prisma, @prisma/client and @prisma/adapter-pg (all three must match). Generator "prisma-client" outputs to apps/api/src/generated/prisma (git-ignored, regenerated on postinstall). The database URL for CLI commands lives only in prisma.config.ts (DIRECT_DATABASE_URL, placeholder fallback so generate works without a database). The runtime uses the pooled DATABASE_URL and connects lazily.
 - pnpm overrides effect 3.22.6 and mysql2 3.26.6 fix two high advisories inside the Prisma CLI (dev tooling only). Remove the overrides once prisma ships patched dependencies.
 - Redis client: ioredis (also needed by BullMQ later). /health/ready probes database and Redis with a 2 second timeout each.
+- nestjs-zod is not used: its latest release (5.6.0) lists peer support for Nest 10 and 11 only. Validation uses Nest 12's built-in StandardSchemaValidationPipe with Zod 4 schemas (@Body({ schema })), and @nestjs/swagger 12 turns those schemas into OpenAPI natively.
+- Errors are RFC 9457 problem+json with code, requestId, instance and (for validation) an errors list. Validation failures are 400 VALIDATION_FAILED. Unknown errors become a generic 500 and the real error is logged with the request id. Business errors use AppException(code, status, detail).
+- Logging: nestjs-pino. Request logs contain only id, method, path (no query string) and status. /health/live is not logged. X-Request-Id from callers is reused only if it matches a safe pattern.
+- OpenAPI docs live at /api/docs and /api/docs-json and are disabled when NODE_ENV=production.
+- @nestjs/swagger resolved to 12.1.3 because 12.2.0 is younger than the 14-day rule.
 
 ## Open issues
 
@@ -51,5 +57,6 @@ Phase 0, step 11: Prisma 7 and Redis modules, /health/ready (branch feat/api-pri
 - Accepted for now: eslint@9 is flagged deprecated (needed for eslint-config-next compatibility) and pnpm audit shows one low minimatch advisory via typescript-eslint (dev tooling only). Recheck when eslint-config-next supports ESLint 10.
 - Observability compose profile (Prometheus, Loki, Tempo, Grafana, OTel collector) deferred until telemetry is wired
 - Free-tier limits to verify at setup: Redis Cloud, Supabase, Brevo, Groq, Gemini, SSLCommerz
+- Phase 1 security setup still to do: helmet, CORS allow-list, cookie parsing, CSRF checks, trust proxy, rate limiting (@nestjs/throttler Nest 12 support not yet verified).
 
 ##

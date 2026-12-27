@@ -1,4 +1,5 @@
-import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { Controller, Get, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { HealthService, type ReadinessReport } from './health.service.js';
 
 @Controller('health')
@@ -11,12 +12,12 @@ export class HealthController {
     return { status: 'ok' };
   }
 
-  /** Readiness: checks the database and Redis. Returns 503 when either is down. */
+  /** Readiness: checks the database and Redis. Answers 503 (same body shape) when either is down. */
   @Get('ready')
-  async ready(): Promise<ReadinessReport> {
+  async ready(@Res({ passthrough: true }) response: Response): Promise<ReadinessReport> {
     const report = await this.health.ready();
     if (report.status !== 'ok') {
-      throw new ServiceUnavailableException(report);
+      response.status(503);
     }
     return report;
   }
