@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0, step 10: validated config and /health/live (branch feat/api-config-health). Next: Prisma 7 and Redis modules with /health/ready, then error format, request id, logging and OpenAPI.
+Phase 0, step 11: Prisma 7 and Redis modules, /health/ready (branch feat/api-prisma-redis). Next: error format (RFC 9457), request id, pino logging, validation and OpenAPI.
 
 ## Completed
 
@@ -17,6 +17,7 @@ Phase 0, step 10: validated config and /health/live (branch feat/api-config-heal
 - NestJS 12 API scaffold (apps/api) with turbo.json; lint, typecheck, test and build pass
 - Next.js 16.5.3 web scaffold (apps/web); lint, typecheck and build pass
 - API: zod-validated env config, /health/live (outside /api/v1), shared configureApp(); .env.example added
+- API: Prisma 7 service (pg adapter), Redis service, /health/ready with 503 on failure
 
 ## Decisions and changes from the spec
 
@@ -35,6 +36,9 @@ Phase 0, step 10: validated config and /health/live (branch feat/api-config-heal
 - minimumReleaseAgeExclude is temporarily set for next, eslint-config-next and create-next-app so the patched version can install despite the 14-day rule.
 - Env validated with plain zod (no @nestjs/config: Nest 12 support unverified and not needed). Local .env at repo root, loaded with process.loadEnvFile. Env variables are added to the schema as each feature needs them.
 - Removed the generated Hello World controller. Module folders (dto/, events/) are created when each module is built, not up front.
+- Prisma 7.10.1 for prisma, @prisma/client and @prisma/adapter-pg (all three must match). Generator "prisma-client" outputs to apps/api/src/generated/prisma (git-ignored, regenerated on postinstall). The database URL for CLI commands lives only in prisma.config.ts (DIRECT_DATABASE_URL, placeholder fallback so generate works without a database). The runtime uses the pooled DATABASE_URL and connects lazily.
+- pnpm overrides effect 3.22.6 and mysql2 3.26.6 fix two high advisories inside the Prisma CLI (dev tooling only). Remove the overrides once prisma ships patched dependencies.
+- Redis client: ioredis (also needed by BullMQ later). /health/ready probes database and Redis with a 2 second timeout each.
 
 ## Open issues
 
