@@ -10,7 +10,7 @@ Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch
 
 - Prerequisites checked and tooling updated (Node, pnpm, Docker, Git)
 - Local git repo initialized (main), .gitignore added
-- GitHub remote, staging branch, branch ruleset (PR required, no force push or deletion)
+- GitHub remote, staging branch, branch ruleset protect-main-staging (covers main and staging, PR required)
 - Workspace scaffold: folders, pnpm-workspace.yaml, root dev tools
 - Git hooks: husky pre-commit (lint-staged with prettier), commit-msg (commitlint conventional)
 - Docker Compose: postgres (pgvector, PG18), redis, mailpit, clamav (profile scan)
