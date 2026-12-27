@@ -34,3 +34,6 @@ Thumbs.db
 .idea/
 # Re-created by next dev
 apps/web/AGENTS.md
+
+# Generated Prisma client
+apps/api/src/generated/
