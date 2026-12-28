@@ -49,6 +49,7 @@ Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, 
 - Web packages: next-intl 4.17.2, next-themes 0.4.6, @tanstack/react-query 5.108.7, lucide-react 1.91.0. allowBuilds true for @parcel/watcher and @swc/core (needed by next-intl).
 - Web rewrites use API_INTERNAL_URL (default http://localhost:4000), declared in turbo.json build env and documented in the root .env.example. /api/health/* is rewritten to /health/* first.
 - The readiness type in the web app is local for now. Move it to packages/contracts in Phase 1.
+- API Docker image: infra/docker/api.Dockerfile (node:24.24.0-bookworm-slim, pnpm 12.30.1, multi-stage, non-root, healthcheck on /health/live). The Prisma client is compiled into dist, so the runtime needs no Prisma CLI. Migrations run from CI, not from the container.
 
 ## Open issues
 

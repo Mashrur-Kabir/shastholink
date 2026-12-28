@@ -1,0 +1,14 @@
+.git
+.github
+.husky
+.turbo
+**/node_modules
+**/dist
+**/.next
+.env
+.env.*
+!.env.example
+cookies.txt
+*.log
+docs
+infra/k6
