@@ -18,7 +18,9 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-x64-msvc@16.5.3'
   - '@next/eslint-plugin-next@16.5.3'
 allowBuilds:
+  '@parcel/watcher': true
   '@prisma/engines': true
+  '@swc/core': true
   '@scarf/scarf': false
   prisma: true
 overrides:
