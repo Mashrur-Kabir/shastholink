@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, layout, API client, /api rewrite and health card are built on feat/web-shell-foundation (PR pending). Next: spec item 5 (CI, Dockerfile, free accounts, first staging deploy) and the lint import-boundary decision.
+Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, layout, API client, /api rewrite and health card are built on feat/web-shell-foundation (PR pending). Next: free accounts (Neon, Redis Cloud, Render, Vercel), then the first staging deploy.
 
 ## Completed
 
@@ -50,6 +50,7 @@ Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, 
 - Web rewrites use API_INTERNAL_URL (default http://localhost:4000), declared in turbo.json build env and documented in the root .env.example. /api/health/* is rewritten to /health/* first.
 - The readiness type in the web app is local for now. Move it to packages/contracts in Phase 1.
 - API Docker image: infra/docker/api.Dockerfile (node:24.24.0-bookworm-slim, pnpm 12.30.1, multi-stage, non-root, healthcheck on /health/live). The Prisma client is compiled into dist, so the runtime needs no Prisma CLI. Migrations run from CI, not from the container.
+- CI: .github/workflows/ci.yml runs on PRs to staging and main: frozen install, prettier check, lint, typecheck, unit tests, API e2e tests, build, audit (high), plus a Docker image build job. Actions are pinned to exact tags (checkout v7.0.1, setup-node v7.2.0, pnpm/setup v3.2.0, which reads packageManager). Dependabot is configured for npm and github-actions only, targeting staging with a 14-day cooldown.
 
 ## Open issues
 
@@ -64,5 +65,7 @@ Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, 
 - Free-tier limits to verify at setup: Redis Cloud, Supabase, Brevo, Groq, Gemini, SSLCommerz
 - Phase 1 security setup still to do: helmet, CORS allow-list, cookie parsing, CSRF checks, trust proxy, rate limiting (@nestjs/throttler Nest 12 support not yet verified).
 - No global-error.tsx yet (errors in the root layout). Add it with the auth screens.
+- After the first green CI run, require the CI checks in the protect-main-staging ruleset.
+- Verify that Dependabot's npm updater handles the pnpm 12 lockfile; the docker ecosystem is not configured yet (the image file is infra/docker/api.Dockerfile).
 
 ##
