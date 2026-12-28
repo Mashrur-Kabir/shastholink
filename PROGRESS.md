@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch feat/api-errors-logging-openapi). Next: web shell (theme tokens, fonts, dark mode, API client, /api rewrite).
+Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, layout, API client, /api rewrite and health card are built on feat/web-shell-foundation (PR pending). Next: spec item 5 (CI, Dockerfile, free accounts, first staging deploy) and the lint import-boundary decision.
 
 ## Completed
 
@@ -19,6 +19,7 @@ Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch
 - API: zod-validated env config, /health/live (outside /api/v1), shared configureApp(); .env.example added
 - API: Prisma 7 service (pg adapter), Redis service, /health/ready with 503 on failure
 - API: RFC 9457 problem details filter, X-Request-Id, pino logging with redaction, Zod validation pipe, OpenAPI at /api/docs (non-production)
+- Web shell: next-intl (English), next-themes, TanStack Query, theme tokens, Bricolage Grotesque, Figtree and Anek Bangla, public layout, /api rewrite, API client, health status card, error and 404 pages
 
 ## Decisions and changes from the spec
 
@@ -45,6 +46,9 @@ Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch
 - Logging: nestjs-pino. Request logs contain only id, method, path (no query string) and status. /health/live is not logged. X-Request-Id from callers is reused only if it matches a safe pattern.
 - OpenAPI docs live at /api/docs and /api/docs-json and are disabled when NODE_ENV=production.
 - @nestjs/swagger resolved to 12.1.3 because 12.2.0 is younger than the 14-day rule.
+- Web packages: next-intl 4.17.2, next-themes 0.4.6, @tanstack/react-query 5.108.7, lucide-react 1.91.0. allowBuilds true for @parcel/watcher and @swc/core (needed by next-intl).
+- Web rewrites use API_INTERNAL_URL (default http://localhost:4000), declared in turbo.json build env and documented in the root .env.example. /api/health/* is rewritten to /health/* first.
+- The readiness type in the web app is local for now. Move it to packages/contracts in Phase 1.
 
 ## Open issues
 
@@ -58,5 +62,6 @@ Phase 0, step 12: error format, request id, logging, validation, OpenAPI (branch
 - Observability compose profile (Prometheus, Loki, Tempo, Grafana, OTel collector) deferred until telemetry is wired
 - Free-tier limits to verify at setup: Redis Cloud, Supabase, Brevo, Groq, Gemini, SSLCommerz
 - Phase 1 security setup still to do: helmet, CORS allow-list, cookie parsing, CSRF checks, trust proxy, rate limiting (@nestjs/throttler Nest 12 support not yet verified).
+- No global-error.tsx yet (errors in the root layout). Add it with the auth screens.
 
 ##
