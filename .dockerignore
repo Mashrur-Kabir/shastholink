@@ -12,3 +12,4 @@ cookies.txt
 *.log
 docs
 infra/k6
+apps/api/src/generated
