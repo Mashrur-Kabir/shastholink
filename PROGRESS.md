@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0 item 5: CI and the API Docker image are merged; the staging API deploy (GHCR image, Render, Neon staging branch, Redis Cloud) is in progress. Next: web deploy on Vercel, then Phase 0 is done.
+Phase 0 item 5: the staging API is live on Render (health live and ready both return 200, database and Redis up). Next: web deploy on Vercel (the /api rewrite to Render), then set WEB_ORIGIN on Render to the Vercel URL. After that Phase 0 is done and Phase 1 (identity and tenancy) starts.
 
 ## Completed
 
@@ -54,6 +54,7 @@ Phase 0 item 5: CI and the API Docker image are merged; the staging API deploy (
 - Staging deploy: .github/workflows/deploy-staging.yml runs on pushes to staging, builds the linux/amd64 API image, pushes ghcr.io/mashrur-kabir/shastholink-api (tags staging and staging-<sha>), then calls the Render deploy hook with imgURL set to the commit tag (Render caches mutable tags). Deploy and smoke-test steps skip themselves while the hook secret is empty.
 - Redis Cloud free allows one database per account, so staging and production share it and are separated by key prefix. The free limit is 30 connections and 100 ops/sec, so keep client connections low.
 - Prisma generator sets importFileExtension = "js" explicitly: without a tsconfig present at generate time (Docker install step) Prisma defaults to .ts imports, which Node cannot load from dist. src/generated is also in .dockerignore so local generated files never leak into images.
+- Neon branches created in the Console auto-delete after 1 day by default. Untick "Automatically delete branch after" when creating the staging branch. The Free plan also archives branches that stay inactive for a while, so the first connection after a quiet period can be slow.
 
 ## Open issues
 
@@ -71,6 +72,7 @@ Phase 0 item 5: CI and the API Docker image are merged; the staging API deploy (
 - Verify that Dependabot's npm updater handles the pnpm 12 lockfile; the docker ecosystem is not configured yet (the image file is infra/docker/api.Dockerfile).
 - Add a prisma migrate deploy job to deploy-staging.yml with the first migration (Phase 1), using DIRECT_DATABASE_URL from GitHub secrets.
 - Free Redis has 30 connections: budget ioredis and BullMQ connections before adding queues.
+- Render env vars WEB_ORIGIN and API_PUBLIC_URL: WEB_ORIGIN is still a placeholder until the Vercel URL exists. Staging is never pinged by cron (shared 750 free hours), so expect a cold start of about a minute.
 
 ## External services set up
 
