@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, layout, API client, /api rewrite and health card are built on feat/web-shell-foundation (PR pending). Next: free accounts (Neon, Redis Cloud, Render, Vercel), then the first staging deploy.
+Phase 0 item 5: CI and the API Docker image are merged; the staging API deploy (GHCR image, Render, Neon staging branch, Redis Cloud) is in progress. Next: web deploy on Vercel, then Phase 0 is done.
 
 ## Completed
 
@@ -51,6 +51,8 @@ Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, 
 - The readiness type in the web app is local for now. Move it to packages/contracts in Phase 1.
 - API Docker image: infra/docker/api.Dockerfile (node:24.24.0-bookworm-slim, pnpm 12.30.1, multi-stage, non-root, healthcheck on /health/live). The Prisma client is compiled into dist, so the runtime needs no Prisma CLI. Migrations run from CI, not from the container.
 - CI: .github/workflows/ci.yml runs on PRs to staging and main: frozen install, prettier check, lint, typecheck, unit tests, API e2e tests, build, audit (high), plus a Docker image build job. Actions are pinned to exact tags (checkout v7.0.1, setup-node v7.2.0, pnpm/setup v3.2.0, which reads packageManager). Dependabot is configured for npm and github-actions only, targeting staging with a 14-day cooldown.
+- Staging deploy: .github/workflows/deploy-staging.yml runs on pushes to staging, builds the linux/amd64 API image, pushes ghcr.io/mashrur-kabir/shastholink-api (tags staging and staging-<sha>), then calls the Render deploy hook with imgURL set to the commit tag (Render caches mutable tags). Deploy and smoke-test steps skip themselves while the hook secret is empty.
+- Redis Cloud free allows one database per account, so staging and production share it and are separated by key prefix. The free limit is 30 connections and 100 ops/sec, so keep client connections low.
 
 ## Open issues
 
@@ -65,7 +67,13 @@ Phase 0, finishing the web shell (spec item 4): theme tokens, fonts, dark mode, 
 - Free-tier limits to verify at setup: Redis Cloud, Supabase, Brevo, Groq, Gemini, SSLCommerz
 - Phase 1 security setup still to do: helmet, CORS allow-list, cookie parsing, CSRF checks, trust proxy, rate limiting (@nestjs/throttler Nest 12 support not yet verified).
 - No global-error.tsx yet (errors in the root layout). Add it with the auth screens.
-- After the first green CI run, require the CI checks in the protect-main-staging ruleset.
 - Verify that Dependabot's npm updater handles the pnpm 12 lockfile; the docker ecosystem is not configured yet (the image file is infra/docker/api.Dockerfile).
+- Add a prisma migrate deploy job to deploy-staging.yml with the first migration (Phase 1), using DIRECT_DATABASE_URL from GitHub secrets.
+- Free Redis has 30 connections: budget ioredis and BullMQ connections before adding queues.
 
-##
+## External services set up
+
+- Neon (AWS Singapore): project shastholink, branches production (default) and staging. Extensions vector, pg_trgm and btree_gist were enabled before staging was branched. Variables: DATABASE_URL (pooled), DIRECT_DATABASE_URL
+- Redis Cloud free (AWS Singapore, 30 MB, noeviction), one database shared by staging and production. Variable: REDIS_URL
+- GHCR: ghcr.io/mashrur-kabir/shastholink-api (public package)
+- Render free, Singapore: shastholink-api-staging (existing image). GitHub secret RENDER_STAGING_DEPLOY_HOOK, GitHub variable STAGING_API_URL
