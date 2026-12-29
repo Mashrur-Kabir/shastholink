@@ -53,6 +53,7 @@ Phase 0 item 5: CI and the API Docker image are merged; the staging API deploy (
 - CI: .github/workflows/ci.yml runs on PRs to staging and main: frozen install, prettier check, lint, typecheck, unit tests, API e2e tests, build, audit (high), plus a Docker image build job. Actions are pinned to exact tags (checkout v7.0.1, setup-node v7.2.0, pnpm/setup v3.2.0, which reads packageManager). Dependabot is configured for npm and github-actions only, targeting staging with a 14-day cooldown.
 - Staging deploy: .github/workflows/deploy-staging.yml runs on pushes to staging, builds the linux/amd64 API image, pushes ghcr.io/mashrur-kabir/shastholink-api (tags staging and staging-<sha>), then calls the Render deploy hook with imgURL set to the commit tag (Render caches mutable tags). Deploy and smoke-test steps skip themselves while the hook secret is empty.
 - Redis Cloud free allows one database per account, so staging and production share it and are separated by key prefix. The free limit is 30 connections and 100 ops/sec, so keep client connections low.
+- Prisma generator sets importFileExtension = "js" explicitly: without a tsconfig present at generate time (Docker install step) Prisma defaults to .ts imports, which Node cannot load from dist. src/generated is also in .dockerignore so local generated files never leak into images.
 
 ## Open issues
 
