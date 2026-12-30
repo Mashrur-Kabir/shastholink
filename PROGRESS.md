@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0 item 5: the staging API is live on Render (health live and ready both return 200, database and Redis up). Next: web deploy on Vercel (the /api rewrite to Render), then set WEB_ORIGIN on Render to the Vercel URL. After that Phase 0 is done and Phase 1 (identity and tenancy) starts.
+Phase 0 item 5: the staging API (Render) and the web app (Vercel) are deployed. Remaining: set WEB_ORIGIN on Render to the Vercel URL, verify the /api rewrite and the cold-start behaviour, then Phase 0 is done and Phase 1 (identity and tenancy) starts.
 
 ## Completed
 
@@ -55,6 +55,7 @@ Phase 0 item 5: the staging API is live on Render (health live and ready both re
 - Redis Cloud free allows one database per account, so staging and production share it and are separated by key prefix. The free limit is 30 connections and 100 ops/sec, so keep client connections low.
 - Prisma generator sets importFileExtension = "js" explicitly: without a tsconfig present at generate time (Docker install step) Prisma defaults to .ts imports, which Node cannot load from dist. src/generated is also in .dockerignore so local generated files never leak into images.
 - Neon branches created in the Console auto-delete after 1 day by default. Untick "Automatically delete branch after" when creating the staging branch. The Free plan also archives branches that stay inactive for a while, so the first connection after a quiet period can be slow.
+- Vercel Hobby project shastholink-web (root directory apps/web, Node 24.x, env var API_INTERNAL_URL pointing at the Render staging API). The Vercel production branch is temporarily staging so the web app has one stable URL; switch it back to main at the first release PR (staging into main).
 
 ## Open issues
 
@@ -80,3 +81,4 @@ Phase 0 item 5: the staging API is live on Render (health live and ready both re
 - Redis Cloud free (AWS Singapore, 30 MB, noeviction), one database shared by staging and production. Variable: REDIS_URL
 - GHCR: ghcr.io/mashrur-kabir/shastholink-api (public package)
 - Render free, Singapore: shastholink-api-staging (existing image). GitHub secret RENDER_STAGING_DEPLOY_HOOK, GitHub variable STAGING_API_URL
+- Vercel Hobby: project shastholink-web. Variable: API_INTERNAL_URL
