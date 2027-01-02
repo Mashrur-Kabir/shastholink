@@ -1,0 +1,75 @@
+enum TenantType {
+  CLINIC
+  HOSPITAL
+  SOLO_PRACTICE
+}
+
+enum TenantStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+}
+
+enum TenantMemberRole {
+  DOCTOR
+  CLINIC_ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Tenant {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  name      String
+  slug      String       @unique
+  type      TenantType
+  status    TenantStatus @default(PENDING)
+  district  String?
+  version   Int          @default(1)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  members TenantMember[]
+
+  @@map("tenants")
+}
+
+model TenantMember {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  tenantId  String           @map("tenant_id") @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  role      TenantMemberRole
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@map("tenant_members")
+}
+
+/// An admin verifies the BMDC number by hand before a doctor is listed.
+model DoctorVerification {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  userId             String             @unique @map("user_id") @db.Uuid
+  bmdcNumber         String             @unique @map("bmdc_number")
+  certificateFileKey String?            @map("certificate_file_key")
+  status             VerificationStatus @default(PENDING)
+  rejectionReason    String?            @map("rejection_reason")
+  reviewedById       String?            @map("reviewed_by_id") @db.Uuid
+  reviewedAt         DateTime?          @map("reviewed_at") @db.Timestamptz(3)
+  submittedAt        DateTime           @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User  @relation("VerificationDoctor", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("VerificationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([reviewedById])
+  @@map("doctor_verifications")
+}

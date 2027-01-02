@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0 (foundation) is complete and released as v0.0.1. Next: Phase 1, identity and tenancy. Start with the Prisma schema for identity and tenancy (User, Credential, Session, Tenant, TenantMember) and the RLS helper, in small steps.
+Phase 1 (identity and tenancy), feature 1 of 6: identity, tenancy and audit schema with the first migration (branch feat/db-identity-schema). Next: auth core (register with email OTP, login, sessions, CSRF).
 
 ## Completed
 
@@ -58,6 +58,7 @@ Phase 0 (foundation) is complete and released as v0.0.1. Next: Phase 1, identity
 - Vercel Hobby project shastholink-web (root directory apps/web, Node 24.x, env var API_INTERNAL_URL pointing at the Render staging API). The Vercel production branch is temporarily staging so the web app has one stable URL; switch it back to main at the first release PR (staging into main).
 - Vercel installs the pnpm version from packageManager, and pnpm applies minimumReleaseAge to its own download. Bump packageManager only to a pnpm release older than 14 days, or the Vercel install fails with ERR_PNPM_NO_MATURE_MATCHING_VERSION.
 - The Vercel production branch stays staging until a production API exists (Phase 10). main only receives release merges and tags.
+- Schema: snake_case tables and columns via @map; ids use Prisma-side uuid(7); timestamps are timestamptz. A user has one global role (UserRole) and TenantMember carries DOCTOR or CLINIC_ADMIN per tenant. AuditLog has no foreign keys so it stays append-only even if a user is deleted. Emails are lowercased by the service before storage.
 
 ## Open issues
 
@@ -75,6 +76,7 @@ Phase 0 (foundation) is complete and released as v0.0.1. Next: Phase 1, identity
 - Add a prisma migrate deploy job to deploy-staging.yml with the first migration (Phase 1), using DIRECT_DATABASE_URL from GitHub secrets.
 - Free Redis has 30 connections: budget ioredis and BullMQ connections before adding queues.
 - Render env vars WEB_ORIGIN and API_PUBLIC_URL: WEB_ORIGIN is still a placeholder until the Vercel URL exists. Staging is never pinged by cron (shared 750 free hours), so expect a cold start of about a minute.
+- The migrate deploy job for staging still has to be added to deploy-staging.yml, now that the first migration exists. The RLS role, policies and append-only audit grants come in Phase 1 feature 5.
 
 ## External services set up
 
