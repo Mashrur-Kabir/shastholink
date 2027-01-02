@@ -1,0 +1,20 @@
+/// Append-only. There are no foreign keys on purpose, so deleting a user never touches audit rows.
+/// Never put health data or message text in metadata.
+model AuditLog {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  actorId    String?   @map("actor_id") @db.Uuid
+  actorRole  UserRole? @map("actor_role")
+  action     String
+  targetType String    @map("target_type")
+  targetId   String?   @map("target_id")
+  tenantId   String?   @map("tenant_id") @db.Uuid
+  requestId  String?   @map("request_id")
+  ipAddress  String?   @map("ip_address")
+  metadata   Json?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([actorId, createdAt])
+  @@index([tenantId, createdAt])
+  @@index([targetType, targetId])
+  @@map("audit_logs")
+}
