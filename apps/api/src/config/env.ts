@@ -15,6 +15,12 @@ export const envSchema = z.object({
   REDIS_URL: redisUrl,
   SESSION_SECRET: z.string().min(32, 'must be at least 32 characters'),
   MAINTENANCE_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  /** Number of proxies in front of the API whose X-Forwarded-For entry is trusted (0 = none). */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  MAIL_PROVIDER: z.enum(['mailpit', 'brevo', 'log']).default('log'),
+  MAIL_FROM: z.string().min(3).default('ShasthoLink <no-reply@shastholink.local>'),
+  MAILPIT_URL: z.url().default('http://localhost:8025'),
+  BREVO_API_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

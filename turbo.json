@@ -6,9 +6,9 @@
       "env": ["API_INTERNAL_URL"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
-    "dev": { "cache": false, "persistent": true },
-    "lint": {},
-    "typecheck": { "dependsOn": ["^typecheck"] },
-    "test": {}
+    "dev": { "cache": false, "persistent": true, "dependsOn": ["^build"] },
+    "lint": { "dependsOn": ["^build"] },
+    "typecheck": { "dependsOn": ["^build"] },
+    "test": { "dependsOn": ["^build"] }
   }
 }

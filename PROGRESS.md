@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 1 (identity and tenancy), feature 1 of 6 (identity, tenancy and audit schema with the first migration) is merged and staging migrations are wired. Next: auth core (register with email OTP, login, sessions, CSRF).
+Phase 1, feature 2a of 6 done locally: auth foundation (contracts package, helmet, cookie-parser, proxy setting, CSRF guard, argon2id hasher, mail providers). Next: feature 2b, the auth module (register, email OTP, login, sessions, logout, /auth/me).
 
 ## Completed
 
@@ -60,6 +60,11 @@ Phase 1 (identity and tenancy), feature 1 of 6 (identity, tenancy and audit sche
 - The Vercel production branch stays staging until a production API exists (Phase 10). main only receives release merges and tags.
 - Schema: snake_case tables and columns via @map; ids use Prisma-side uuid(7); timestamps are timestamptz. A user has one global role (UserRole) and TenantMember carries DOCTOR or CLINIC_ADMIN per tenant. AuditLog has no foreign keys so it stays append-only even if a user is deleted. Emails are lowercased by the service before storage.
 - Staging migrations: deploy-staging.yml runs prisma migrate deploy with the GitHub secret STAGING_DIRECT_DATABASE_URL (the Neon staging direct string) after the image push and before the Render deploy hook. It skips itself while the secret is empty.
+- packages/contracts is a built package (tsc to dist, ESM). lint, typecheck, test and dev depend on ^build in turbo.json. The API Dockerfile builds and ships it.
+- CSRF: global CsrfGuard requires Origin equal to WEB_ORIGIN and the header x-requested-by: shastholink-web on unsafe methods. Payment callbacks and the maintenance endpoint are exempt (they use signatures or secrets).
+- Proxies: TRUST_PROXY_HOPS trusts only that many X-Forwarded-For entries (0 locally). Through Vercel the API mostly sees Vercel's address, so rate limits key on account and identifier as well as IP.
+- Email: no SMTP and no nodemailer. Mailpit (local) and Brevo (hosted) are reached over HTTP through a MailProvider interface, because Render's free plan blocks SMTP ports. MAIL_PROVIDER=log sends nothing and logs only the subject.
+- argon2id at the OWASP minimum (19 MiB, 2 passes, 1 lane), sized for a 512 MB host.
 
 ## Open issues
 
@@ -77,6 +82,7 @@ Phase 1 (identity and tenancy), feature 1 of 6 (identity, tenancy and audit sche
 - Free Redis has 30 connections: budget ioredis and BullMQ connections before adding queues.
 - Render env vars WEB_ORIGIN and API_PUBLIC_URL: WEB_ORIGIN is still a placeholder until the Vercel URL exists. Staging is never pinged by cron (shared 750 free hours), so expect a cold start of about a minute.
 - The migrate deploy job for staging still has to be added to deploy-staging.yml, now that the first migration exists. The RLS role, policies and append-only audit grants come in Phase 1 feature 5.
+- Set TRUST_PROXY_HOPS=1 and MAIL_PROVIDER (after a Brevo account exists) on Render before testing real sign-up on staging.
 
 ## External services set up
 

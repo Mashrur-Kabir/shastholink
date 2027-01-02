@@ -9,6 +9,7 @@ allowBuilds:
   '@swc/core': true
   '@scarf/scarf': false
   prisma: true
+  argon2: false
 overrides:
   effect: 3.22.6
   mysql2: 3.26.6

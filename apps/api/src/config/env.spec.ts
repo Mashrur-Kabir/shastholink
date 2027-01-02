@@ -32,4 +32,15 @@ describe('parseEnv', () => {
   it('rejects an unknown APP_ROLE', () => {
     expect(() => parseEnv({ ...valid, APP_ROLE: 'boss' })).toThrow(/APP_ROLE/);
   });
+
+  it('defaults proxy hops and the mail settings', () => {
+    const env = parseEnv(valid);
+    expect(env.TRUST_PROXY_HOPS).toBe(0);
+    expect(env.MAIL_PROVIDER).toBe('log');
+    expect(env.MAIL_FROM).toContain('no-reply@');
+  });
+
+  it('rejects an unknown MAIL_PROVIDER', () => {
+    expect(() => parseEnv({ ...valid, MAIL_PROVIDER: 'carrier-pigeon' })).toThrow(/MAIL_PROVIDER/);
+  });
 });
