@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 0 item 5: the staging API (Render) and the web app (Vercel) are deployed. Remaining: set WEB_ORIGIN on Render to the Vercel URL, verify the /api rewrite and the cold-start behaviour, then Phase 0 is done and Phase 1 (identity and tenancy) starts.
+Phase 0 (foundation) is complete and released as v0.0.1. Next: Phase 1, identity and tenancy. Start with the Prisma schema for identity and tenancy (User, Credential, Session, Tenant, TenantMember) and the RLS helper, in small steps.
 
 ## Completed
 
@@ -20,6 +20,7 @@ Phase 0 item 5: the staging API (Render) and the web app (Vercel) are deployed. 
 - API: Prisma 7 service (pg adapter), Redis service, /health/ready with 503 on failure
 - API: RFC 9457 problem details filter, X-Request-Id, pino logging with redaction, Zod validation pipe, OpenAPI at /api/docs (non-production)
 - Web shell: next-intl (English), next-themes, TanStack Query, theme tokens, Bricolage Grotesque, Figtree and Anek Bangla, public layout, /api rewrite, API client, health status card, error and 404 pages
+- Phase 0 finished: staging API on Render (Neon staging branch, Redis Cloud), web on Vercel with the /api rewrite, CI and staging deploy pipelines, fresh-clone run verified. Released as v0.0.1.
 
 ## Decisions and changes from the spec
 
@@ -56,11 +57,12 @@ Phase 0 item 5: the staging API (Render) and the web app (Vercel) are deployed. 
 - Neon branches created in the Console auto-delete after 1 day by default. Untick "Automatically delete branch after" when creating the staging branch. The Free plan also archives branches that stay inactive for a while, so the first connection after a quiet period can be slow.
 - Vercel Hobby project shastholink-web (root directory apps/web, Node 24.x, env var API_INTERNAL_URL pointing at the Render staging API). The Vercel production branch is temporarily staging so the web app has one stable URL; switch it back to main at the first release PR (staging into main).
 - Vercel installs the pnpm version from packageManager, and pnpm applies minimumReleaseAge to its own download. Bump packageManager only to a pnpm release older than 14 days, or the Vercel install fails with ERR_PNPM_NO_MATURE_MATCHING_VERSION.
+- The Vercel production branch stays staging until a production API exists (Phase 10). main only receives release merges and tags.
 
 ## Open issues
 
 - Old Node 24.11.0 still installed (remove later: nvm uninstall 24.11.0, admin shell)
-- Test Vercel rewrite to a sleeping Render service at first staging deploy
+- Cold start through the Vercel rewrite is untested (skipped in Phase 0). The health card retries twice, 3 seconds apart, and shows a waking-up message; verify in a browser after the API has been idle for 20 minutes.
 - Spec section 19 legal references unverified
 - Lint: oxlint kept from the Nest 12 default. The spec's ESLint import-boundary rule needs a separate decision (ESLint with a boundaries plugin) in the lint config step.
 - ESLint pinned to 9 in apps/web: eslint-config-next 16.5.3 plugins (import, jsx-a11y, react) do not support ESLint 10 yet. Revisit when they do.
