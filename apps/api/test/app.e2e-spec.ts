@@ -9,6 +9,7 @@ import { AppException } from '../src/common/errors/app.exception.js';
 import { buildOpenApiDocument } from '../src/common/openapi/setup-openapi.js';
 import { PrismaService } from '../src/infra/prisma/prisma.service.js';
 import { RedisService } from '../src/infra/redis/redis.service.js';
+const csrf = { Origin: 'http://localhost:3000', 'X-Requested-By': 'shastholink-web' };
 
 const SignupSchema = z.object({ email: z.email(), age: z.number().int().min(18) });
 
@@ -134,6 +135,7 @@ describe('API (e2e)', () => {
       app = await createApp();
       const response = await request(app.getHttpServer())
         .post('/api/v1/probe/signup')
+        .set(csrf)
         .set('Content-Type', 'application/json')
         .send('{"email": ')
         .expect(400);
@@ -146,6 +148,7 @@ describe('API (e2e)', () => {
       app = await createApp();
       await request(app.getHttpServer())
         .post('/api/v1/probe/signup')
+        .set(csrf)
         .send({ email: 'a@example.com', age: 30 })
         .expect(201)
         .expect({ data: { email: 'a@example.com', age: 30 } });
@@ -155,6 +158,7 @@ describe('API (e2e)', () => {
       app = await createApp();
       const response = await request(app.getHttpServer())
         .post('/api/v1/probe/signup')
+        .set(csrf)
         .send({ email: 'not-an-email', age: 5 })
         .expect(400);
       expect(response.body).toMatchObject({ code: 'VALIDATION_FAILED', status: 400 });
@@ -192,6 +196,33 @@ describe('API (e2e)', () => {
       ]?.schema;
       expect(body.properties.email.format).toBe('email');
       expect(body.properties.age.minimum).toBe(18);
+    });
+  });
+
+  describe('security', () => {
+    it('sets hardening headers and hides the framework', async () => {
+      app = await createApp();
+      const response = await request(app.getHttpServer()).get('/health/live').expect(200);
+      expect(response.headers['x-content-type-options']).toBe('nosniff');
+      expect(response.headers['x-powered-by']).toBeUndefined();
+    });
+
+    it('rejects unsafe requests without origin and header', async () => {
+      app = await createApp();
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/probe/signup')
+        .send({ email: 'a@example.com', age: 30 })
+        .expect(403);
+      expect(response.body.code).toBe('CSRF_FAILED');
+    });
+
+    it('rejects a foreign origin', async () => {
+      app = await createApp();
+      await request(app.getHttpServer())
+        .post('/api/v1/probe/signup')
+        .set({ ...csrf, Origin: 'https://evil.example' })
+        .send({ email: 'a@example.com', age: 30 })
+        .expect(403);
     });
   });
 });
