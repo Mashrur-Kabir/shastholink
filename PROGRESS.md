@@ -4,7 +4,7 @@ Last updated: 2026-12-24
 
 ## Current position
 
-Phase 1 (identity and tenancy), feature 1 of 6: identity, tenancy and audit schema with the first migration (branch feat/db-identity-schema). Next: auth core (register with email OTP, login, sessions, CSRF).
+Phase 1 (identity and tenancy), feature 1 of 6 (identity, tenancy and audit schema with the first migration) is merged and staging migrations are wired. Next: auth core (register with email OTP, login, sessions, CSRF).
 
 ## Completed
 
@@ -59,6 +59,7 @@ Phase 1 (identity and tenancy), feature 1 of 6: identity, tenancy and audit sche
 - Vercel installs the pnpm version from packageManager, and pnpm applies minimumReleaseAge to its own download. Bump packageManager only to a pnpm release older than 14 days, or the Vercel install fails with ERR_PNPM_NO_MATURE_MATCHING_VERSION.
 - The Vercel production branch stays staging until a production API exists (Phase 10). main only receives release merges and tags.
 - Schema: snake_case tables and columns via @map; ids use Prisma-side uuid(7); timestamps are timestamptz. A user has one global role (UserRole) and TenantMember carries DOCTOR or CLINIC_ADMIN per tenant. AuditLog has no foreign keys so it stays append-only even if a user is deleted. Emails are lowercased by the service before storage.
+- Staging migrations: deploy-staging.yml runs prisma migrate deploy with the GitHub secret STAGING_DIRECT_DATABASE_URL (the Neon staging direct string) after the image push and before the Render deploy hook. It skips itself while the secret is empty.
 
 ## Open issues
 
@@ -73,7 +74,6 @@ Phase 1 (identity and tenancy), feature 1 of 6: identity, tenancy and audit sche
 - Phase 1 security setup still to do: helmet, CORS allow-list, cookie parsing, CSRF checks, trust proxy, rate limiting (@nestjs/throttler Nest 12 support not yet verified).
 - No global-error.tsx yet (errors in the root layout). Add it with the auth screens.
 - Verify that Dependabot's npm updater handles the pnpm 12 lockfile; the docker ecosystem is not configured yet (the image file is infra/docker/api.Dockerfile).
-- Add a prisma migrate deploy job to deploy-staging.yml with the first migration (Phase 1), using DIRECT_DATABASE_URL from GitHub secrets.
 - Free Redis has 30 connections: budget ioredis and BullMQ connections before adding queues.
 - Render env vars WEB_ORIGIN and API_PUBLIC_URL: WEB_ORIGIN is still a placeholder until the Vercel URL exists. Staging is never pinged by cron (shared 750 free hours), so expect a cold start of about a minute.
 - The migrate deploy job for staging still has to be added to deploy-staging.yml, now that the first migration exists. The RLS role, policies and append-only audit grants come in Phase 1 feature 5.
@@ -85,3 +85,4 @@ Phase 1 (identity and tenancy), feature 1 of 6: identity, tenancy and audit sche
 - GHCR: ghcr.io/mashrur-kabir/shastholink-api (public package)
 - Render free, Singapore: shastholink-api-staging (existing image). GitHub secret RENDER_STAGING_DEPLOY_HOOK, GitHub variable STAGING_API_URL
 - Vercel Hobby: project shastholink-web. Variable: API_INTERNAL_URL
+- GitHub Actions secrets: RENDER_STAGING_DEPLOY_HOOK, STAGING_DIRECT_DATABASE_URL (variable STAGING_API_URL)
