@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+saveExact: true
+minimumReleaseAge: 20160
+allowBuilds:
+  '@parcel/watcher': true
+  '@prisma/engines': true
+  '@swc/core': true
+  '@scarf/scarf': false
+  prisma: true
+overrides:
+  effect: 3.22.6
+  mysql2: 3.26.6

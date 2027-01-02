@@ -1,0 +1,44 @@
+{
+  "common": {
+    "appName": "ShasthoLink",
+    "tagline": "Find doctors, book, chat and get prescriptions in one place.",
+    "skipToContent": "Skip to main content",
+    "retry": "Try again",
+    "goHome": "Back to home",
+    "loading": "Loading"
+  },
+  "demo": {
+    "banner": "Demo: do not enter real medical information"
+  },
+  "theme": {
+    "toggle": "Switch theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "landing": {
+    "title": "Care that connects",
+    "subtitle": "ShasthoLink is a demo health platform for Bangladesh. Patients find doctors, book and pay, chat, share files and receive prescriptions.",
+    "status": "System status",
+    "footer": "ShasthoLink is a portfolio demo. Synthetic data only."
+  },
+  "health": {
+    "title": "API status",
+    "live": "Live",
+    "ready": "Ready",
+    "up": "Up",
+    "down": "Down",
+    "checking": "Checking the API",
+    "unavailable": "Unavailable",
+    "waking": "The server may be waking up. This can take up to a minute.",
+    "unreachable": "The API cannot be reached right now.",
+    "database": "Database",
+    "redis": "Redis"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "description": "An unexpected error happened. You can try again.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist."
+  }
+}

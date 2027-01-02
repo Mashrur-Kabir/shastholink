@@ -1,0 +1,74 @@
+name: Deploy staging
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  # GHCR needs a lowercase image name.
+  IMAGE: ghcr.io/mashrur-kabir/shastholink-api
+
+jobs:
+  deploy:
+    name: Build, push and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # Empty until the Render service and its secret exist; the deploy steps skip themselves.
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: docker/setup-buildx-action@v4.4.1
+
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          file: infra/docker/api.Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:staging
+            ${{ env.IMAGE }}:staging-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Render keeps a cache of mutable tags, so the deploy hook always names the commit tag.
+      - name: Trigger Render deploy
+        if: ${{ env.RENDER_DEPLOY_HOOK != '' }}
+        run: |
+          set -euo pipefail
+          IMG="${IMAGE}:staging-${GITHUB_SHA}"
+          ENC="$(printf '%s' "$IMG" | jq -sRr @uri)"
+          curl -fsS --max-time 60 "${RENDER_DEPLOY_HOOK}&imgURL=${ENC}" > /dev/null
+          echo "Deploy requested for ${IMG}"
+
+      - name: Smoke test /health/live
+        if: ${{ env.RENDER_DEPLOY_HOOK != '' && vars.STAGING_API_URL != '' }}
+        env:
+          STAGING_API_URL: ${{ vars.STAGING_API_URL }}
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS --max-time 30 "${STAGING_API_URL}/health/live"; then
+              echo
+              exit 0
+            fi
+            echo "Attempt ${i} failed, waiting 20 seconds"
+            sleep 20
+          done
+          exit 1
